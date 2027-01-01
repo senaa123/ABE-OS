@@ -1,0 +1,9 @@
+# Raw benchmark/run output (contains local paths)
+reports/
+*.out
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
+.env

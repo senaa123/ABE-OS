@@ -1,0 +1,256 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ABE OS TASK_QUEUE.json (abe/1, V1.2 fields optional)",
+  "description": "Authoritative run state written by scripts/orch.mjs. CHECKPOINT.md and DECISIONS.md are generated views; EXECUTION_LOG.jsonl is append-only telemetry.",
+  "type": "object",
+  "required": [
+    "schema",
+    "run",
+    "tasks",
+    "decisions"
+  ],
+  "properties": {
+    "schema": {
+      "const": "abe/1"
+    },
+    "run": {
+      "type": "object",
+      "required": [
+        "id",
+        "objective",
+        "intent",
+        "mode",
+        "profile",
+        "readonly",
+        "status",
+        "project_root",
+        "created"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "objective": {
+          "type": "string"
+        },
+        "intent": {
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        "profile": {
+          "enum": [
+            "economy",
+            "balanced",
+            "performance"
+          ]
+        },
+        "readonly": {
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "ACTIVE",
+            "COMPLETED",
+            "FAILED",
+            "CANCELLED"
+          ]
+        },
+        "project_root": {
+          "type": "string"
+        },
+        "baseline": {
+          "type": "object",
+          "properties": {
+            "head": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "dirty": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "domain": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "backend",
+            "frontend",
+            "fullstack",
+            "shared",
+            "infrastructure",
+            "research",
+            "documentation",
+            null
+          ]
+        },
+        "repos": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "authorized repositories: name -> absolute main repo root. Absent = single repo",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "ts",
+          "text"
+        ]
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "deps",
+          "writes",
+          "attempts",
+          "results",
+          "blockers"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]+$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "intent": {
+            "type": "string"
+          },
+          "deps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "critical": {
+            "type": "boolean"
+          },
+          "expertise": {
+            "type": "string"
+          },
+          "agent": {
+            "type": "string"
+          },
+          "coordinator": {
+            "type": "string"
+          },
+          "reads": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "writes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "globs relative to project root; enforced for the assigned agent type while RUNNING"
+          },
+          "resources": {
+            "type": "string"
+          },
+          "ctx": {
+            "type": "string"
+          },
+          "accept": {
+            "type": "string"
+          },
+          "verify": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "PENDING",
+              "READY",
+              "ASSIGNED",
+              "RUNNING",
+              "BLOCKED",
+              "REVIEW",
+              "REWORK",
+              "VERIFIED",
+              "COMPLETED",
+              "FAILED",
+              "CANCELLED"
+            ]
+          },
+          "attempts": {
+            "type": "array"
+          },
+          "results": {
+            "type": "array"
+          },
+          "blockers": {
+            "type": "array"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "capability": {
+            "type": "string",
+            "description": "discover|design|implement|audit|investigate|review|validate|optimize|research|document|contract. Read-only capabilities may not declare writes"
+          },
+          "repo": {
+            "type": "string",
+            "description": "authorized repo name (run.repos key)"
+          },
+          "contract": {
+            "type": "string",
+            "description": "contract name/path the task owns or consumes"
+          },
+          "gates": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "stream": {
+            "type": "string"
+          },
+          "isolation": {
+            "enum": [
+              "worktree"
+            ]
+          }
+        }
+      }
+    },
+    "version": {
+      "type": "string",
+      "description": "ABE version that created the run (absent before 1.2)"
+    }
+  }
+}
